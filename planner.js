@@ -522,9 +522,14 @@
     var s = Math.round(minPerKm * 60);
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   }
+  // Accepts 11:00, 11.00, 11,00, 11 00, 11h00, 1100 and 11 (phone keypads have no colon).
   function parseHM(str) {
-    var m = String(str || '').trim().match(/^(\d{1,2}):(\d{2})$/);
-    return m ? (+m[1]) * 60 + (+m[2]) : null;
+    var s = String(str || '').trim().toLowerCase();
+    var m = s.match(/^(\d{1,2})\s*[:.,h\s]\s*(\d{1,2})$/);
+    if (m) { if (m[2].length === 1) m[2] += '0'; return +m[2] < 60 ? (+m[1]) * 60 + (+m[2]) : null; }
+    if (/^\d{3,4}$/.test(s)) { var h = +s.slice(0, -2), mm = +s.slice(-2); return mm < 60 ? h * 60 + mm : null; }
+    if (/^\d{1,2}$/.test(s)) return (+s) * 60;
+    return null;
   }
 
   var api = {

@@ -607,6 +607,15 @@
       document.querySelector('.map-tools').hidden = true;
     }
     bindFields();
+    // Tidy time and pace boxes to h:mm once she's finished typing (11.00 or 1100 becomes 11:00).
+    document.querySelectorAll('[data-hm]').forEach(function (el) {
+      el.addEventListener('change', function () {
+        var v = P.parseHM(el.value);
+        if (v == null) { if (el.value.trim()) toast('Type it like 11.00 or 1100'); return; }
+        var tidy = Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0');
+        if (tidy !== el.value) { el.value = tidy; el.dispatchEvent(new Event('input')); }
+      });
+    });
     inits.forEach(function (fn) { fn(); });
     order.forEach(function (n) { if (tabs[n].init) tabs[n].init(); });
     document.querySelectorAll('.tabbar [data-tab]').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.tab); }); });

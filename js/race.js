@@ -82,7 +82,7 @@
   // ---------- Plan ----------
   function computePlan() {
     var target = P.parseHM($('target').value), start = P.parseHM($('start').value);
-    if (target == null || start == null) throw new Error('Enter the target as h:mm, for example 11:00.');
+    if (target == null || start == null) throw new Error('Type the target like 11.00 or 1100.');
     plan = P.computePlan(profile, {
       targetMin: target, startMin: start, fatigue: A.num('fatigue', 0) / 100, model: A.paceModel(),
       carbsPerHour: A.num('carbs', 0), fluidPerHour: A.num('fluid', 0), finishCutoffMin: P.parseHM($('finishCutoff').value),

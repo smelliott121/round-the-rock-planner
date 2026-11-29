@@ -89,7 +89,7 @@
           <div class="profile tap" id="raceProfile"></div>
           <p class="hint">Tap the profile to add a checkpoint there.</p>
           <div class="grid field">
-            <div><label for="target">Target finish (h:mm)</label><input id="target" value="11:00" inputmode="numeric"></div>
+            <div><label for="target">Target finish (hours.minutes)</label><input id="target" value="11:00" inputmode="decimal" data-hm autocomplete="off"></div>
             <div><label for="start">Start time</label><input id="start" type="time" value="06:00"></div>
             <div><label for="finishCutoff">Finish cutoff</label><input id="finishCutoff" type="time" value="18:00"></div>
             <div><label for="fatigue">Late-race slowdown (%)</label><input id="fatigue" type="number" min="0" max="50" value="10"></div>
@@ -126,7 +126,7 @@
           <div class="grid">
             <div><label for="secFrom">From (km)</label><input id="secFrom" type="number" step="0.1" min="0"></div>
             <div><label for="secTo">To (km)</label><input id="secTo" type="number" step="0.1" min="0"></div>
-            <div><label for="secPace">Flat pace (/km)</label><input id="secPace" value="6:30" inputmode="numeric"></div>
+            <div><label for="secPace">Flat pace (/km)</label><input id="secPace" value="6:30" inputmode="decimal" data-hm autocomplete="off"></div>
           </div>
           <input id="secFromR" type="range" step="0.1" min="0" aria-label="Section start">
           <input id="secToR" type="range" step="0.1" min="0" aria-label="Section end">
@@ -161,7 +161,7 @@
         <p class="hint" id="startInfo">Or tap the map to set where you'll start.</p>
         <div class="grid field">
           <div><label for="genKm">Distance (km)</label><input id="genKm" type="number" min="3" max="50" step="1" value="15"></div>
-          <div><label for="genPace">Flat pace (/km)</label><input id="genPace" value="6:30" inputmode="numeric"></div>
+          <div><label for="genPace">Flat pace (/km)</label><input id="genPace" value="6:30" inputmode="decimal" data-hm autocomplete="off"></div>
         </div>
         <div class="field"><label>Terrain</label>
           <div class="seg" id="genTerrain">
