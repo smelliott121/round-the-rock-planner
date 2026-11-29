@@ -144,6 +144,7 @@ input[type=checkbox] { width: 20px; height: 20px; min-height: 0; accent-color: v
 input[type=range] { padding: 0; border: none; background: none; accent-color: var(--gorse); min-height: 28px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px 12px; }
 .field { margin-top: 12px; }
+.grid .span2 { grid-column: 1 / -1; }
 
 button.btn, .btn {
   border: 1px solid var(--sea); background: var(--sea); color: var(--sea-ink); border-radius: 10px;

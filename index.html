@@ -160,7 +160,11 @@
         </div>
         <p class="hint" id="startInfo">Or tap the map to set where you'll start.</p>
         <div class="grid field">
-          <div><label for="genKm">Distance (km)</label><input id="genKm" type="number" min="3" max="50" step="1" value="15"></div>
+          <div class="span2"><label>Plan by</label>
+            <div class="seg" id="genBy"><button type="button" data-v="km">Distance</button><button type="button" data-v="time">Time</button></div>
+          </div>
+          <div id="genKmBox"><label for="genKm">Distance (km)</label><input id="genKm" type="number" min="3" max="50" step="1" value="15" inputmode="decimal"></div>
+          <div id="genTimeBox" hidden><label for="genTime">Time (e.g. 1.00 or 45)</label><input id="genTime" value="1:00" inputmode="decimal" autocomplete="off"></div>
           <div><label for="genPace">Flat pace (/km)</label><input id="genPace" value="6:30" inputmode="decimal" data-hm autocomplete="off"></div>
         </div>
         <div class="field"><label>Terrain</label>

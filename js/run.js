@@ -2,7 +2,18 @@
 (function () {
   'use strict';
   var A = window.App, P = A.P, $ = A.$, esc = A.esc;
-  var gen = Object.assign({ start: null, km: 15, terrain: 'hilly', shape: 'loop', pace: '6:30' }, A.load(A.KEYS.gen, {}) || {});
+  var gen = Object.assign({ start: null, km: 15, by: 'km', mins: 60, terrain: 'hilly', shape: 'loop', pace: '6:30' }, A.load(A.KEYS.gen, {}) || {});
+  // Planning by time: hills slow her down, so a hilly hour covers less ground than a flat one.
+  var HILL_FACTOR = { hilly: 1.18, rolling: 1.07, flat: 1.0 };
+  function targetKm() {
+    if (gen.by !== 'time') return gen.km;
+    return Math.max(2, gen.mins / flatPace() / HILL_FACTOR[gen.terrain]);
+  }
+  function fmtMins(m) {
+    m = Math.round(m);
+    var h = Math.floor(m / 60), r = m % 60;
+    return h ? h + (h === 1 ? ' hour' : ' hours') + (r ? ' ' + r + ' min' : '') : r + ' min';
+  }
   var library = A.load(A.KEYS.routes, []) || [];
   var results = [], current = null, busy = false, sub = null;
   var COMPASS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
@@ -38,8 +49,7 @@
     pts.push(start);
     return pts;
   }
-  function candidate(bearing) {
-    var target = gen.km;
+  function candidate(bearing, target) {
     return A.route(waypoints(gen.start, target, bearing, gen.shape)).then(function (r1) {
       var ratio = target / r1.km;
       if (Math.abs(ratio - 1) <= 0.1) return r1;
@@ -53,15 +63,15 @@
     if (!gen.start || busy) return;
     busy = true; drawStart();
     results = []; renderResults(); A.setData('others', null);
-    var bearings = [0, 60, 120, 180, 240, 300], found = [], done = 0, target = gen.km;
+    var bearings = [0, 60, 120, 180, 240, 300], found = [], done = 0, target = targetKm(), byTime = gen.by === 'time';
     $('progress').textContent = 'Finding paths (0 of 6)…';
     bearings.reduce(function (p, b) {
       return p.then(function () {
-        return candidate(b).then(function (r) { found.push(r); }, function () {})
+        return candidate(b, target).then(function (r) { found.push(r); }, function () {})
           .then(function () { done++; $('progress').textContent = 'Finding paths (' + done + ' of 6)…'; });
       });
     }, Promise.resolve()).then(function () {
-      var near = found.filter(function (r) { return Math.abs(r.km - target) / target <= 0.2; });
+      var near = found.filter(function (r) { return Math.abs(r.km - target) / target <= (byTime ? 0.3 : 0.2); });
       if (!near.length) throw new Error(found.length ? 'none-near' : 'none');
       $('progress').textContent = 'Checking the hills…';
       return near.reduce(function (p, r) {
@@ -73,7 +83,14 @@
     }).then(function (scored) {
       if (!scored.length) throw new Error('elevation');
       scored.forEach(function (r) { r.up = r.profile.ascent; r.upPerKm = r.up / r.km; });
-      if (gen.terrain === 'hilly') scored.sort(function (a, b) { return b.upPerKm - a.upPerKm; });
+      if (byTime) {
+        // Keep the routes that take about the right time with her pace on those hills.
+        scored.forEach(function (r) { r.mins = P.sectionStats(r.profile, 0, r.profile.totalKm, flatPace(), false, A.paceModel()).minutes; r.off = Math.abs(r.mins - gen.mins) / gen.mins; });
+        var close = scored.filter(function (r) { return r.off <= 0.12; });
+        scored = close.length ? close : scored.sort(function (a, b) { return a.off - b.off; }).slice(0, 3);
+      }
+      if (byTime && gen.terrain === 'rolling') scored.sort(function (a, b) { return a.off - b.off; });
+      else if (gen.terrain === 'hilly') scored.sort(function (a, b) { return b.upPerKm - a.upPerKm; });
       else if (gen.terrain === 'flat') scored.sort(function (a, b) { return a.upPerKm - b.upPerKm; });
       else scored.sort(function (a, b) { return Math.abs(a.km - target) - Math.abs(b.km - target); });
       var picked = [];
@@ -83,14 +100,15 @@
       });
       var label = { hilly: 'Hilly', flat: 'Flat', rolling: '' }[gen.terrain];
       results = picked.map(function (r) {
-        var name = (label ? label + ' ' : '') + Math.round(r.km) + ' km ' + (gen.shape === 'oab' ? 'out and back' : 'loop') + ' heading ' + COMPASS[Math.round(r.bearing / 45) % 8];
+        var size = byTime ? fmtMins(gen.mins) : Math.round(r.km) + ' km';
+        var name = (label ? label + ' ' : '') + size + ' ' + (gen.shape === 'oab' ? 'out and back' : 'loop') + ' heading ' + COMPASS[Math.round(r.bearing / 45) % 8];
         return makeRoute(name, r.profile, 'gen');
       });
       $('progress').textContent = results.length === 1 ? 'One route found.' : results.length + ' routes found. Tap one to see it.';
       renderResults();
       select(results[0], true);
     }).catch(function (e) {
-      $('progress').innerHTML = '<span class="error">' + (e.message === 'none-near' ? 'Couldn\'t get close to ' + target + ' km from here. Try another start point or distance.' :
+      $('progress').innerHTML = '<span class="error">' + (e.message === 'none-near' ? 'Couldn\'t get close to ' + (byTime ? fmtMins(gen.mins) : target + ' km') + ' from here. Try another start point or ' + (byTime ? 'time.' : 'distance.') :
         e.message === 'elevation' ? 'Found routes but couldn\'t check the hills. Check your connection and try again.' :
         'The route service didn\'t answer. Check your connection and try again in a minute.') + '</span>';
     }).then(function () { busy = false; drawStart(); });
@@ -227,6 +245,22 @@
         renderResults(); if (current) renderDetail();
       });
       $('genKm').value = gen.km; $('genPace').value = gen.pace;
+      $('genTime').value = Math.floor(gen.mins / 60) + ':' + String(gen.mins % 60).padStart(2, '0');
+      function showBy() { $('genKmBox').hidden = gen.by === 'time'; $('genTimeBox').hidden = gen.by !== 'time'; }
+      A.seg('genBy', gen.by, function (v) { gen.by = v; saveGen(); showBy(); });
+      showBy();
+      // A plain number over 6 is minutes (45 = 45 min); otherwise hours.minutes (1, 1.30, 130).
+      function readTime(v) {
+        var s = String(v).trim();
+        if (/^\d+$/.test(s) && +s > 6 && s.length <= 2) return +s;
+        return P.parseHM(s);
+      }
+      $('genTime').addEventListener('change', function () {
+        var m = readTime(this.value);
+        if (m == null || m < 15 || m > 360) { A.toast('Pick a time between 15 minutes and 6 hours'); m = gen.mins; }
+        gen.mins = m; saveGen();
+        this.value = Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+      });
       $('genKm').addEventListener('change', function () { gen.km = Math.max(3, Math.min(50, parseFloat(this.value) || 15)); this.value = gen.km; saveGen(); });
       $('genPace').addEventListener('input', function () { gen.pace = this.value; saveGen(); if (current) renderDetail(); renderResults(); });
       A.seg('genTerrain', gen.terrain, function (v) { gen.terrain = v; saveGen(); });
