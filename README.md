@@ -6,7 +6,7 @@ A map-first training and race app for the 2027 London Marathon and Round the Roc
 
 The map fills the screen. A panel slides up over it (drag the handle, or tap it to open and close), with five tabs along the bottom:
 
-- **Today:** countdowns to each race, the weather where she runs (hourly, wind, sunrise, sunset and daylight left) and tides.
+- **Today:** countdowns to each race, the weather where she runs (hourly, wind, sunrise, sunset and daylight left) and tides. **Race places** shows whether the UTMB 100K races she's watching are open, full or opening soon, with push alerts through the ntfy app.
 - **Race:** the Round the Rock plan. Elevation-adjusted splits to an 11-hour target, checkpoints with arrival times on the map, buffers against cutoffs, what to pick up at each checkpoint, a race-day forecast (from 15 days out) and a printable crew sheet. **Sections** picks a stretch of the course (a leg, or the hilliest 10, 15 or 20 km), flies through it in 3D and exports it as GPX.
 - **Run:** makes training routes anywhere. Search a town, use GPS or tap the map, choose a distance, hilly, any or flat, and loop or out-and-back. It tries six directions on real paths and offers the best three, with the weather, a finish-before-dark check and water taps and toilets along the way. Lucy's routes are saved, and any GPX can be imported. **My pace** learns her own hill pace from recorded runs (GPX or TCX exported from COROS).
 - **Fuel:** carbs and fluid targets, her own gels, drinks and salt tabs, a sweat test calculator and a gut training log.
@@ -37,6 +37,7 @@ Everything Lucy enters is stored on her phone only. Outside services see only co
 - `js/pace.js`: learning her pace from recorded runs.
 - `sw.js`, `app.webmanifest`, `icons/`: install and offline support.
 - `map.html`, `routes.html`: redirects from the earlier versions.
+- `race-alerts/`: the race places checker. `races.json` lists the races to watch, `check.py` reads the UTMB pages and sends ntfy alerts, `state.json` is the latest result the app shows. `.github/workflows/race-alerts.yml` runs it every two hours; run it by hand from the Actions tab to send a test alert.
 
 ## How the pacing works
 

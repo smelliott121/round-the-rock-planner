@@ -1,0 +1,35 @@
+{
+  "_help": "Races Lucy wants to hear about. 'match' words are looked for in each race card on the event page (accents and capitals ignored). Add or remove events freely.",
+  "ntfy_topic": "lucy-race-places-3c2dca55",
+  "events": [
+    {
+      "name": "Mont-Saint-Michel 100K",
+      "url": "https://montsaintmichel.utmb.world/",
+      "match": [
+        "grandes marees",
+        "ws100km",
+        "100k"
+      ],
+      "when": "15 Oct 2027, Normandy"
+    },
+    {
+      "name": "Kullamannen 100K",
+      "url": "https://kullamannen.utmb.world/",
+      "match": [
+        "ws100km",
+        "100k"
+      ],
+      "when": "5–6 Nov 2027, Sweden"
+    },
+    {
+      "name": "Mallorca 100K",
+      "url": "https://mallorca.utmb.world/",
+      "match": [
+        "camins de pedra",
+        "ws100km",
+        "100k"
+      ],
+      "when": "Autumn 2027, dates TBC"
+    }
+  ]
+}

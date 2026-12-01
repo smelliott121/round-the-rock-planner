@@ -265,3 +265,4 @@ tr.has-carry td { border-bottom: none; }
   #printArea table { font-size: 11pt; }
   #printArea th, #printArea td { border-bottom: 1px solid #999; color: #000; }
 }
+.places-steps { padding-left: 20px; } .places-steps li { margin: 6px 0; } .places-steps .btn { min-height: 0; padding: 2px 8px; }

@@ -52,6 +52,20 @@
           <div class="actions"><button type="button" class="btn quiet" id="addRace">Add a race</button></div>
         </details>
       </div>
+      <div class="section" id="placesSection">
+        <h2>Race places</h2>
+        <div id="placesList"><p class="hint">Checking…</p></div>
+        <p class="hint" id="placesChecked"></p>
+        <details class="field">
+          <summary class="hint">Get an alert on your phone</summary>
+          <ol class="hint places-steps">
+            <li>Install the free <b>ntfy</b> app (<a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a>, <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a>).</li>
+            <li>Tap <b>+</b> and subscribe to <b id="placesTopic">…</b> <button type="button" class="btn quiet" id="placesCopy">Copy</button></li>
+            <li>That's it. You'll get a loud alert when places open, and a quieter one when a race says it's opening soon.</li>
+          </ol>
+        </details>
+        <p class="hint">Checked every two hours from the UTMB websites. Ask Sam to add or remove races.</p>
+      </div>
       <div class="section">
         <h2 id="wxPlace">Conditions</h2>
         <div id="wxNow"><p class="hint">Loading the forecast…</p></div>

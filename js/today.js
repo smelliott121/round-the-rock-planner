@@ -143,6 +143,36 @@
       '<text x="' + (x(now) + 6) + '" y="' + (H - 6) + '" font-size="13" fill="var(--stone)">now</text>' + labels + '</svg>';
   }
 
+  // Race places: race-alerts/state.json is written by the GitHub checker (race-alerts/check.py).
+  var PLACE_LABEL = {
+    open: ['Places open', 'var(--ok)'],
+    waitlist: ['Waiting list', 'var(--sea)'],
+    soon: ['Opening soon', 'var(--gorse)'],
+    closed: ['Closed', 'var(--stone)'],
+    full: ['Full', 'var(--brick)'],
+    unknown: ['Not open yet', 'var(--stone)']
+  };
+  function renderPlaces() {
+    var bust = '?t=' + Math.floor(Date.now() / 600000);  // fresh at most every 10 minutes
+    Promise.all([
+      fetch('race-alerts/races.json' + bust).then(function (r) { return r.json(); }),
+      fetch('race-alerts/state.json' + bust).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+    ]).then(function (res) {
+      var cfg = res[0], state = res[1];
+      $('placesTopic').textContent = cfg.ntfy_topic || '';
+      $('placesList').innerHTML = (cfg.events || []).map(function (ev) {
+        var s = state[ev.url] || {}, lab = PLACE_LABEL[s.status] || ['Not checked yet', 'var(--stone)'];
+        return '<a class="row" href="' + esc(ev.url) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">' +
+          '<div class="grow"><div class="t">' + esc(ev.name) + '</div>' +
+          '<div class="m">' + esc(ev.when || '') + (s.changed ? (ev.when ? ' · ' : '') + 'since ' + new Date(s.changed + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '') + '</div>' + '</div>' +
+          '<b style="color:' + lab[1] + ';white-space:nowrap">' + lab[0] + '</b></a>';
+      }).join('');
+      $('placesChecked').textContent = state._checked ? 'Last checked ' + longDate(state._checked) + '. Tap a race to open its website.' : '';
+    }).catch(function () {
+      $('placesList').innerHTML = '<p class="hint">Couldn\'t load race places. It\'ll try again when you\'re back online.</p>';
+    });
+  }
+
   A.tab('today', {
     title: 'Today',
     snap: 'half',
@@ -153,10 +183,16 @@
         saveRaces(); renderRaceEdit(); renderCountdowns();
       });
       renderRaceEdit();
+      $('placesCopy').addEventListener('click', function () {
+        var t = $('placesTopic').textContent, btn = this;
+        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { btn.textContent = 'Copied'; })
+          .catch(function () { btn.textContent = 'Select and copy it'; });
+      });
       A.on('start-changed', function () { if (A.current() === 'today') renderWeather(); });
     },
     show: function () {
       renderCountdowns();
+      renderPlaces();
       renderWeather();
       A.showLayers(['start']);
     }
