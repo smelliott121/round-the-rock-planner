@@ -3,6 +3,12 @@ name: Race place alerts
 on:
   schedule:
     - cron: "17 */2 * * *"   # every 2 hours
+  push:                       # check straight away when the race list or checker changes
+    branches: [main]
+    paths:
+      - race-alerts/races.json
+      - race-alerts/check.py
+      - .github/workflows/race-alerts.yml
   workflow_dispatch:
     inputs:
       test:

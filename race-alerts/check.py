@@ -99,27 +99,35 @@ def status_of(line):
 
 
 def read_event(page_html, match_words):
-    """Split the page into race cards (each ends at its status line) and
-    return (best_status, [descriptions of matching cards])."""
+    """Find race cards and return (best_status, [descriptions of matching cards]).
+
+    UTMB race cards read: [picture caption] STATUS, DATE, NAME, category,
+    running stones, distance, elevation. So each card starts at a date line,
+    its status is the status line just before that date, and the card runs
+    until the next status or date line."""
     parser = Lines()
     parser.feed(page_html)
+    lines = parser.lines
     words = [norm(w) for w in match_words]
-    best, found, card = "unknown", [], []
-    for line in parser.lines:
-        status = status_of(line)
-        if status is None:
-            card.append(line)
+    statuses = [status_of(l) for l in lines]
+    dates = [i for i, l in enumerate(lines) if statuses[i] is None and DATE.search(l)]
+    best, found = "unknown", []
+    for k, start in enumerate(dates):
+        stop = dates[k + 1] if k + 1 < len(dates) else len(lines)
+        card = []
+        for i in range(start, stop):
+            if statuses[i]:
+                break
+            card.append(lines[i])
+        status = next((statuses[i] for i in range(start - 1, max(start - 4, -1), -1) if statuses[i]), None)
+        if status is None:  # e.g. the event's own dates in the page header
             continue
-        # A card starts at its date line; anything earlier is page header/menu.
-        starts = [i for i, l in enumerate(card) if DATE.search(l)]
-        card = card[starts[-1]:] if starts else card
         text = " | ".join(card)
         if any((w in card) if CATEGORY.fullmatch(w) else (w in text) for w in words):
-            found.append(f"{status.upper()}: {text[-140:]}")
+            found.append(f"{status.upper()}: {text[:140]}")
             if RANK[status] < RANK[best]:
                 best = status
-        card = []
-    return best, found, parser.lines
+    return best, found, lines
 
 
 TOPIC = ""
