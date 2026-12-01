@@ -1,5 +1,15 @@
 {
   "_checked": "2026-12-01",
+  "https://kullamannen.utmb.world/": {
+    "changed": "2026-12-01",
+    "name": "Kullamannen 100K",
+    "status": "full"
+  },
+  "https://mallorca.utmb.world/": {
+    "changed": "2026-12-01",
+    "name": "Mallorca 100K",
+    "status": "unknown"
+  },
   "https://montsaintmichel.utmb.world/": {
     "changed": "2026-12-01",
     "name": "Mont-Saint-Michel 100K",
