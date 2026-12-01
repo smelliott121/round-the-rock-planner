@@ -1,6 +1,6 @@
 /* Offline support: the app itself is network-first (so updates arrive straight away)
    with a cached copy for when there's no signal. Map tiles she has viewed are kept too. */
-var VERSION = 'v11-2026-12-01';
+var VERSION = 'v12-2026-12-01';
 // Cache names start with rtr- so this app never touches caches belonging to other apps
 // on the same github.io address (e.g. the commodity map).
 var APP = 'rtr-app-' + VERSION, TILES = 'rtr-tiles-v1';
@@ -29,7 +29,7 @@ function networkFirst(req) {
     if (res && (res.ok || res.type === 'opaque')) { var copy = res.clone(); caches.open(APP).then(function (c) { c.put(req, copy); }); }
     return res;
   }).catch(function () {
-    return caches.match(req, { ignoreSearch: req.mode === 'navigate' }).then(function (hit) {
+    return caches.match(req, { ignoreSearch: true }).then(function (hit) {
       return hit || (req.mode === 'navigate' ? caches.match('index.html') : undefined) || Response.error();
     });
   });
